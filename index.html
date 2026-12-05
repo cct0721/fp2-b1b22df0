@@ -155,7 +155,13 @@ var STEPS=[
   {id:'ltc_m',l:'長照：每月給付',u:'元',s:1000,min:0,max:500000,def:0}]},
  {t:'退休與目標',ic:'🎯',lead:'用今天的物價想就好，系統會自動換算通膨。',f:[
   {id:'rmon',l:'退休後每月想花',u:'元',s:5000,min:0,max:1000000,def:65000,h:'以今天的購買力計算。'},
-  {id:'pen',l:'退休後每月可領年金',u:'元',s:1000,min:0,max:500000,def:22000,h:'勞保年金＋勞退月領等，可到勞保局網站試算。'},
+  {id:'h_pen',type:'hdr',l:'🏦 退休金來源（各自選月領或一次領）'},
+  {id:'bli_t',type:'chip',on:'月領年金',off:'一次領',l:'勞保老年給付：領取方式',def:1,h:'勞保局網站可試算：年金＝平均月投保薪資×年資×1.55%（或0.775%＋3,000元，擇優）；一次金＝平均月投保薪資×給付月數。'},
+  {id:'bli_v',l:'勞保老年給付金額',u:function(){return num('bli_t')==1?'元／月':'萬（一次）'},s:function(){return num('bli_t')==1?1000:10},min:0,max:function(){return num('bli_t')==1?200000:2000},def:12000,h:'沒有勞保就填 0。月領填每月金額，一次領填總額。'},
+  {id:'lab_t',type:'chip',on:'月領年金',off:'一次領',l:'勞退（新制個人專戶）：領取方式',def:1,h:'年滿60歲且提繳年資滿15年，可選月退或一次領；未滿15年只能一次領。'},
+  {id:'lab_v',l:'勞退可領金額',u:function(){return num('lab_t')==1?'元／月':'萬（一次）'},s:function(){return num('lab_t')==1?1000:10},min:0,max:function(){return num('lab_t')==1?200000:3000},def:10000,h:'可到勞保局 e 化服務試算專戶金額。月領填首期每月金額，一次領填總額。'},
+  {id:'oth_t',type:'chip',on:'月領年金',off:'一次領',l:'其他退休金（公教、軍警、國民年金、自訂）',def:1,h:'公教、軍警等有自己的退休制度，請依通知書或試算填入；沒有就填 0。'},
+  {id:'oth_v',l:'其他退休金金額',u:function(){return num('oth_t')==1?'元／月':'萬（一次）'},s:function(){return num('oth_t')==1?1000:10},min:0,max:function(){return num('oth_t')==1?300000:5000},def:0},
   {id:'dca',l:'現在每月固定投資',u:'元',s:1000,min:0,max:1000000,def:12000},
   {id:'edu',l:'子女教育金（尚需準備）',u:'萬',s:10,min:0,max:10000,def:200,h:'沒有就填 0。'},
   {id:'eduy',l:'距離需要用到教育金還有',u:'年',s:1,min:1,max:25,def:10,h:'例如最小孩子還有幾年上大學。'},
@@ -193,12 +199,13 @@ function field(x){
  if(x.type==='hdr')return '<div class="hdr">'+x.l+'</div>';
  var h='<div class="f">';
  if(x.type==='text'){h+='<label>'+x.l+'</label><div class="st"><div class="box"><input type="text" style="text-align:left;padding:0 14px;font-size:20px" value="'+esc(D[x.id])+'" oninput="setv(\''+x.id+'\',this.value,true)"></div></div>';return h+'</div>'}
- if(x.type==='chip'){h+='<label>'+x.l+'</label>'+(x.h?'<div class="h">'+x.h+'</div>':'')+'<div class="chips"><button class="chip'+(D[x.id]==1?' on':'')+'" onclick="setv(\''+x.id+'\',1)">有</button><button class="chip'+(D[x.id]==0?' on':'')+'" onclick="setv(\''+x.id+'\',0)">沒有</button></div>';return h+'</div>'}
- h+='<label>'+x.l+'</label>'+(x.h?'<div class="h">'+x.h+'</div>':'')+'<div class="st"><button onclick="bump(\''+x.id+'\',-1)">−</button><div class="box"><input id="in_'+x.id+'" type="number" inputmode="decimal" placeholder="'+(x.ph||'')+'" value="'+(D[x.id]===''||D[x.id]==null?'':D[x.id])+'" oninput="setv(\''+x.id+'\',this.value,true)"><span class="u">'+x.u+'</span></div><button onclick="bump(\''+x.id+'\',1)">＋</button></div></div>';
+ if(x.type==='chip'){h+='<label>'+x.l+'</label>'+(x.h?'<div class="h">'+x.h+'</div>':'')+'<div class="chips"><button class="chip'+(D[x.id]==1?' on':'')+'" onclick="setv(\''+x.id+'\',1)">'+(x.on||'有')+'</button><button class="chip'+(D[x.id]==0?' on':'')+'" onclick="setv(\''+x.id+'\',0)">'+(x.off||'沒有')+'</button></div>';return h+'</div>'}
+ h+='<label>'+x.l+'</label>'+(x.h?'<div class="h">'+x.h+'</div>':'')+'<div class="st"><button onclick="bump(\''+x.id+'\',-1)">−</button><div class="box"><input id="in_'+x.id+'" type="number" inputmode="decimal" placeholder="'+(x.ph||'')+'" value="'+(D[x.id]===''||D[x.id]==null?'':D[x.id])+'" oninput="setv(\''+x.id+'\',this.value,true)"><span class="u">'+gv(x,'u')+'</span></div><button onclick="bump(\''+x.id+'\',1)">＋</button></div></div>';
  return h}
+function gv(x,k){return typeof x[k]==='function'?x[k]():x[k]}
 function byId(id){for(var i=0;i<ALL.length;i++)if(ALL[i].id===id)return ALL[i]}
-function bump(id,dir){var x=byId(id);var v=num(id)+dir*x.s;if(x.blank&&!has(id)&&dir<0)v=0;v=clamp(Math.round(v*100)/100,x.min,x.max);D[id]=v;var e=document.getElementById('in_'+id);if(e)e.value=v;touched();}
-function setv(id,v,quiet){var x=byId(id);if(x.type==='text'){D[id]=v}else if(x.type==='chip'){D[id]=v}else{D[id]=v===''?(x.blank?'':0):clamp(parseFloat(v)||0,x.min,x.max)}touched();if(!quiet)drawFill()}
+function bump(id,dir){var x=byId(id);var v=num(id)+dir*gv(x,'s');if(x.blank&&!has(id)&&dir<0)v=0;v=clamp(Math.round(v*100)/100,x.min,gv(x,'max'));D[id]=v;var e=document.getElementById('in_'+id);if(e)e.value=v;touched();}
+function setv(id,v,quiet){var x=byId(id);if(x.type==='text'){D[id]=v}else if(x.type==='chip'){D[id]=v}else{D[id]=v===''?(x.blank?'':0):clamp(parseFloat(v)||0,x.min,gv(x,'max'))}touched();if(!quiet)drawFill()}
 function touched(){if(demo){demo=false;document.getElementById('demoBadge').style.display='none'}save();var m=document.getElementById('miniScore');if(m)m.innerHTML=miniHtml();var lh=document.getElementById('loanHint');if(lh)lh.innerHTML=loanHint();var ih=document.getElementById('infHint');if(ih)ih.innerHTML=infHint()}
 function miniHtml(){var R=calc();return '目前健康分數 <b style="color:'+R.col+'">'+R.score+'</b> 分　'+R.face+' '+R.level}
 function drawFill(){
@@ -219,9 +226,13 @@ function resetDemo(){D=defaults();demo=true;document.getElementById('demoBadge')
 function show(w){document.getElementById('fill').style.display=w==='fill'?'block':'none';document.getElementById('res').style.display=w==='res'?'block':'none';document.getElementById('tabFill').className='tab'+(w==='fill'?' on':'');document.getElementById('tabRes').className='tab'+(w==='res'?' on':'');if(w==='res')drawReport();else drawFill();window.scrollTo(0,0)}
 
 /* ===== 計算 ===== */
+function pM(k){return num(k+'_t')==1?num(k+'_v'):0}
+function pL(k){return num(k+'_t')==1?0:num(k+'_v')}
+function penM(){return pM('bli')+pM('lab')+pM('oth')}
+function penL(){return pL('bli')+pL('lab')+pL('oth')}
 function sim(o){var age=num('age'),ret=o.ret,life=Math.max(num('life'),ret+1),cpi=ecpi()/100,r1=eror1()/100,r2=num('ror2')/100;
- var spend=Math.max(o.rmon-num('pen'),0)*12/10000,contrib=o.dca*12/10000,bal=num('cash')+num('inv'),series=[],depl=null,balRet=null;
- for(var a=age;a<=life;a++){series.push({a:a,v:bal});if(a===ret)balRet=bal;
+ var spend=Math.max(o.rmon-penM(),0)*12/10000,contrib=o.dca*12/10000,bal=num('cash')+num('inv'),series=[],depl=null,balRet=null;
+ for(var a=age;a<=life;a++){if(a===ret)bal+=penL();series.push({a:a,v:bal});if(a===ret)balRet=bal;
   if(a<ret){bal=bal*(1+r1)+contrib}else{bal=bal*(1+r2)-spend*Math.pow(1+cpi,a-age);if(bal<=0&&depl===null){depl=a+1}if(depl!==null)bal=0}}
  if(balRet===null)balRet=bal;var need=0;for(var a2=ret;a2<life;a2++)need+=spend*Math.pow(1+cpi,a2-age)/Math.pow(1+r2,a2-ret+1);
  return {series:series,depl:depl,balRet:balRet,need:need,ach:need>0?balRet/need:1}}
@@ -256,9 +267,9 @@ function calc(){
  R.extraRound=Math.ceil(R.extraMon/1000)*1000;
  R.series2=null;if(R.extraRound>0){var S2=sim({ret:ret,dca:num('dca')+R.extraRound,rmon:num('rmon')});R.series2=S2.series;R.ach2=S2.ach}
  R.delay=null;if(B.ach<1){for(var d=1;d<=10;d++){if(ret+d>=life-1)break;var Sd=sim({ret:ret+d,dca:num('dca'),rmon:num('rmon')});if(Sd.ach>=1){R.delay=d;break}}}
- R.cutTo=null;if(B.ach<1&&num('rmon')>num('pen')){var lo=num('pen'),hi=num('rmon');if(sim({ret:ret,dca:num('dca'),rmon:lo}).ach>=1){for(var it=0;it<30;it++){var mid=(lo+hi)/2;if(sim({ret:ret,dca:num('dca'),rmon:mid}).ach>=1)lo=mid;else hi=mid}R.cutTo=Math.floor(lo/1000)*1000}}
+ R.cutTo=null;if(B.ach<1&&num('rmon')>penM()){var lo=penM(),hi=num('rmon');if(sim({ret:ret,dca:num('dca'),rmon:lo}).ach>=1){for(var it=0;it<30;it++){var mid=(lo+hi)/2;if(sim({ret:ret,dca:num('dca'),rmon:mid}).ach>=1)lo=mid;else hi=mid}R.cutTo=Math.floor(lo/1000)*1000}}
  }else{R.series=null;R.ach=null;R.depl=null;R.retNeed=0;R.retGap=0;R.balRet=0;R.extraMon=0;R.extraRound=0;R.series2=null;R.delay=null;R.cutTo=null}
- R.monthNow=Math.max(num('rmon')-num('pen'),0);
+ R.monthNow=Math.max(num('rmon')-penM(),0);
  // 教育金
  var ey=Math.max(num('eduy'),1),rr=eror1()/100/12,ff=0;for(var q=0;q<ey*12;q++)ff+=Math.pow(1+rr,q);
  R.eduMon=(num('edu')>0)?Math.ceil(num('edu')*10000/ff/100)*100:0;
@@ -331,7 +342,7 @@ function drawReport(){
  // retirement
  if(!R.asm){h+=noAsm('🌅 退休夠不夠用')}else{
  var ac=clamp(R.ach*100,0,100);
- h+='<div class="card"><h2>🌅 退休夠不夠用</h2>'+(has('ror2')?'':'<div style="padding:8px 12px;border-radius:10px;background:#fff7ed;color:#9a3412;font-weight:800;margin-bottom:8px">未填，退休後報酬率以 0% 計算</div>')+'<div class="lead">退休後每月想花 '+fmt(num('rmon'))+' 元（今天的物價），扣掉年金 '+fmt(num('pen'))+' 元，每月要靠自己準備約 '+fmt(R.monthNow)+' 元。</div>';
+ h+='<div class="card"><h2>🌅 退休夠不夠用</h2>'+(has('ror2')?'':'<div style="padding:8px 12px;border-radius:10px;background:#fff7ed;color:#9a3412;font-weight:800;margin-bottom:8px">未填，退休後報酬率以 0% 計算</div>')+'<div class="lead">退休後每月想花 '+fmt(num('rmon'))+' 元（今天的物價），扣掉年金 '+fmt(penM())+' 元，每月要靠自己準備約 '+fmt(R.monthNow)+' 元。'+(penL()>0?'另有一次領的退休金 '+fmt(penL())+' 萬，已在退休當年加進可用資產。':'')+'</div>';
  h+='<div style="font-size:15px;color:var(--sub);font-weight:700">退休準備達成率</div><div class="bar" style="height:22px"><i style="width:'+ac.toFixed(0)+'%;background:'+colOf(ac)+'"></i></div><div style="display:flex;justify-content:space-between;font-weight:800"><span style="color:'+colOf(ac)+'">'+fmt(R.ach*100,0)+'%</span><span style="color:var(--sub);font-size:15px">需要 '+wan(R.retNeed)+'　預估 '+wan(R.balRet)+'</span></div>';
  h+='<div class="legend" style="margin-top:8px"><span><i style="background:'+(R.depl?'#dc2626':'#0f766e')+'"></i>目前計畫</span>'+(R.series2?'<span><i style="background:#16a34a"></i>多投入 '+fmt(R.extraRound)+' 元/月後</span>':'')+'<span><i style="background:#ea8a0c"></i>退休年齡</span></div><div style="margin-top:6px">'+curve(R)+'</div><div class="note">折線是「可動用的現金與投資」隨年齡的變化（不含自住房屋）。'+(R.depl?'依目前假設，資產約在 <b>'+rocTxt(R.depl)+'（'+R.depl+' 歲）</b>用完。':'依目前假設，資產可以撐到 <b>'+rocTxt(num('life'))+'（'+num('life')+' 歲）</b>。')+(R.retGap>0&&R.extraMon>0?' 想補足缺口，每月要再多投入約 <b>'+fmt(Math.ceil(R.extraMon/1000)*1000)+' 元</b>。':'')+'</div></div>';
  }
