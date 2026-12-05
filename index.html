@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0f766e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="財務健檢">
+<link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAACeklEQVR4nO3dMW4TURhG0QmiTZciFQ2pvQ667ASxlCg7oWMd7mlSsQwKWq4SO/+Tx9E5C/hmpHc1nsb2ze3dwwb/8+nSN8B+iYMkDpI4SOIgiYMkDpI4SOIgiYMkDpI4SOIgiYMkDpI4SOIgiYMkDpI4SOIgiYMkDpI4SOIgiYMkDpI4SOIgiYMkDpI4SOIgiYMkDpI4SOIgiYMkDpI4SOIgiYP0+dI3cPUO349TU8fnw9TUCE+OdxksY3zt/cRxvhVnuas+xHGmdae4nz7EQRIHSRwkcZDEQRIHSRwkcZDEQRIHSRwkcZDEQRIHSRwkcZDEQRIHSRwkcZDEQRIHSRwkcZDEQRIHSRwkcZDEQRIHSRwkcZA+yG+C/fn5ZWrq/vFlaurafYQnx2AZ42tX7erjWHGW+vjnuuNYd4r62K49DpYSB0kcJHGQxEESB0kcJHGQxEESB0kcJHGQxEESB0kcJHGQxEESB0kcJHGQxEESB0kcJHGQxEGa/CL116dvU1O/f/yamuJsY0+OwTLG1zjPTBwrzlIfFzcQx7pT1MdleSEliYMkDpI4SOIgiYMkDpI4SOIgiYMkDpI4SOIgiYMkDpI4SOIgiYMkDpI4SOIgiYMkDpI4SOIgiYMkDpI4SOIgiYMkDpI4SOIgiYMkDpI4SOIgiYMkDpI4SOIgiYMkDpI4SANxrPtvlFeX7x9fFl361eXj82HRpdctn2rmybGijzdurujjjZsrTnE/ZWyDHyuzfZy0NtvHSWuzZ7mrMrZtu7m9e7j0PbBTXkhJ4iCJgyQOkjhI4iCJgyQOkjhI4iCJgyQOkjhI4iCJgyQOkjhI4iCJgyQO0l9yT0D31MhvpAAAAABJRU5ErkJggg==">
+
+<title>財務健檢儀表板 v2</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--ink:#1f2a44;--sub:#5b6785;--bg:#f2f6f7;--card:#fff;--teal:#0f766e;--teal2:#14b8a6;--green:#16a34a;--orange:#ea8a0c;--red:#dc2626;--line:#dfe6ea}
+body{background:var(--bg);color:var(--ink);font-family:-apple-system,'PingFang TC','Noto Sans TC',sans-serif;font-size:18px;line-height:1.5;-webkit-text-size-adjust:100%}
+button{font-family:inherit;cursor:pointer;border:none}
+.wrap{max-width:820px;margin:0 auto;padding:14px 14px 90px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.top h1{font-size:26px;font-weight:900;color:var(--teal)}
+.top small{display:block;font-size:14px;color:var(--sub);font-weight:500}
+.tabs{display:flex;gap:8px;margin:8px 0 14px}
+.tab{flex:1;padding:12px;border-radius:14px;background:#e3ecee;color:var(--sub);font-size:18px;font-weight:800}
+.tab.on{background:var(--teal);color:#fff}
+.card{background:var(--card);border-radius:20px;padding:18px;margin-bottom:14px;box-shadow:0 2px 10px rgba(15,60,70,.07)}
+.card h2{font-size:21px;font-weight:900;margin-bottom:4px;display:flex;align-items:center;gap:8px}
+.card .lead{color:var(--sub);font-size:16px;margin-bottom:12px}
+.dots{display:flex;gap:6px;margin-bottom:12px}
+.dot{flex:1;height:8px;border-radius:4px;background:#d5e1e4}.dot.on{background:var(--teal2)}
+.stepname{font-size:15px;color:var(--sub);margin-bottom:6px;font-weight:700}
+.f{padding:12px 0;border-top:1px solid var(--line)}.f:first-of-type{border-top:none}
+.f label{display:block;font-weight:800;font-size:18px}
+.f .h{font-size:14.5px;color:var(--sub);margin:2px 0 8px}
+.st{display:flex;align-items:center;gap:8px}
+.st button{width:52px;height:52px;border-radius:14px;background:#e3f4f2;color:var(--teal);font-size:28px;font-weight:900;flex:none}
+.st button:active{background:#bfe6e1}
+.st .box{flex:1;position:relative}
+.st input{width:100%;height:52px;border:2px solid var(--line);border-radius:14px;padding:0 54px 0 14px;font-size:22px;font-weight:800;text-align:right;color:var(--ink);background:#fbfdfd}
+.st input:focus{outline:none;border-color:var(--teal2)}
+.st .u{position:absolute;right:14px;top:14px;color:var(--sub);font-size:16px;font-weight:700;pointer-events:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{padding:12px 16px;border-radius:14px;background:#eef3f4;color:var(--sub);font-size:17px;font-weight:800;border:2px solid transparent}
+.chip.on{background:#d9f3ef;color:var(--teal);border-color:var(--teal2)}
+.nav{display:flex;gap:10px;margin-top:6px}
+.btn{flex:1;padding:16px;border-radius:16px;font-size:20px;font-weight:900;color:#fff;background:var(--teal)}
+.btn.g{background:#e3ecee;color:var(--sub)}
+.btn.o{background:var(--orange)}
+.mini{display:flex;align-items:center;gap:10px;background:#fff;border-radius:16px;padding:10px 14px;margin-bottom:12px;box-shadow:0 2px 8px rgba(15,60,70,.06);font-weight:800}
+.mini b{font-size:26px}
+.badge{display:inline-block;padding:2px 10px;border-radius:99px;font-size:13px;font-weight:800;background:#fff3d6;color:#9a5b00}
+details.adv{margin-top:8px;border-top:1px solid var(--line);padding-top:10px}
+details.adv summary{font-weight:800;color:var(--teal);font-size:17px;padding:6px 0;cursor:pointer}
+/* report */
+#report{background:#f2f6f7;border-radius:22px;padding:6px}
+.rh{background:linear-gradient(135deg,#0f766e,#14b8a6);color:#fff;border-radius:20px;padding:18px;margin-bottom:14px}
+.rh h1{font-size:25px;font-weight:900}.rh p{opacity:.92;font-size:15px}
+.hero{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.hero .g{flex:1 1 260px;text-align:center}
+.hero .s{flex:1 1 250px}
+.tag{display:inline-block;padding:3px 12px;border-radius:99px;color:#fff;font-weight:800;font-size:15px}
+.t-g{background:var(--green)}.t-o{background:var(--orange)}.t-r{background:var(--red)}
+.say{font-size:20px;font-weight:900;margin:6px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:620px){.grid{grid-template-columns:1fr}}
+.kpi{background:var(--card);border-radius:18px;padding:14px;box-shadow:0 2px 10px rgba(15,60,70,.07);break-inside:avoid}
+.kpi .k{font-size:15px;color:var(--sub);font-weight:700}
+.kpi .v{font-size:28px;font-weight:900}
+.kpi .d{font-size:14.5px;color:var(--sub)}
+.bar{height:16px;border-radius:8px;background:#e5eef0;overflow:hidden;margin:8px 0 4px}
+.bar i{display:block;height:100%;border-radius:8px}
+.row{display:flex;align-items:center;gap:8px;margin:7px 0;font-size:16px}
+.row .n{width:92px;font-weight:800;flex:none}
+.row .b{flex:1;height:14px;background:#e5eef0;border-radius:7px;overflow:hidden}
+.row .b i{display:block;height:100%}
+.row .x{width:64px;text-align:right;font-weight:800;flex:none}
+.act{display:flex;gap:12px;padding:12px 0;border-top:1px solid var(--line)}.act:first-of-type{border-top:none}
+.act .no{flex:none;width:34px;height:34px;border-radius:50%;background:var(--teal);color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center}
+.act b{display:block;font-size:18px}.act span{font-size:15.5px;color:var(--sub)}
+.note{font-size:13.5px;color:var(--sub);line-height:1.6;padding:8px 6px}
+.legend{display:flex;flex-wrap:wrap;gap:10px;font-size:14px;color:var(--sub)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.tools{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1f2a44;color:#fff;padding:12px 18px;border-radius:14px;font-weight:700;display:none;z-index:9;max-width:90%}
+@media print{
+ body{background:#fff}.top,.tabs,.tools,#fill,.mini,.toast{display:none!important}
+ .wrap{padding:0;max-width:none}#report{padding:0;background:#fff}
+ .card,.kpi,.rh{box-shadow:none;border:1px solid #cfd9dc;break-inside:avoid}
+ @page{size:A4;margin:10mm}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div class="top"><div><h1>財務健檢儀表板</h1><small>新版 v2 · 一步一步填，結果一張圖看懂</small></div><span class="badge" id="demoBadge">範例資料</span></div>
+ <div class="tabs noprint"><button class="tab on" id="tabFill" onclick="show('fill')">① 填資料</button><button class="tab" id="tabRes" onclick="show('res')">② 看結果</button></div>
+
+ <div id="fill"></div>
+ <div id="res" style="display:none">
+  <div class="tools">
+   <button class="btn g" onclick="show('fill')">← 回去修改</button>
+   <button class="btn" onclick="saveImg()">存成圖片</button>
+   <button class="btn o" onclick="window.print()">列印 / 存成 PDF</button>
+  </div>
+  <div id="report"></div>
+ </div>
+</div>
+<div class="toast" id="toast"></div>
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+<script>
+/* ===== 法規數字（萬元）：來源見頁尾說明 ===== */
+var LAW={estate115:1333,gift115:244,estate116:1492,gift116:273,retAgeLabor:65,lifeProtYears:10};
+
+/* ===== 欄位設定 ===== */
+var STEPS=[
+ {t:'基本資料',ic:'👤',lead:'先認識一下，大約的數字就可以。',f:[
+  {id:'name',type:'text',l:'稱呼',def:'王先生（範例）'},
+  {id:'age',l:'目前年齡',u:'歲',s:1,min:18,max:90,def:42},
+  {id:'ret',l:'打算幾歲退休',u:'歲',s:1,min:45,max:80,def:65},
+  {id:'life',l:'規劃到幾歲',u:'歲',s:1,min:70,max:110,def:90,h:'建議抓長一點，比較安心。'},
+  {id:'dep',l:'需要你照顧的家人',u:'人',s:1,min:0,max:8,def:3,h:'配偶、小孩、父母。沒有就填 0。'}]},
+ {t:'每月收支',ic:'💰',lead:'一個月大概進來多少、花出去多少？',f:[
+  {id:'inc',l:'每月收入（稅後）',u:'元',s:5000,min:0,max:2000000,def:90000},
+  {id:'exp',l:'每月生活花費',u:'元',s:5000,min:0,max:2000000,def:45000,h:'吃住交通、孩子、孝親等，不含貸款。'},
+  {id:'pay',l:'每月貸款還款',u:'元',s:1000,min:0,max:1000000,def:22000,h:'房貸、車貸、信貸合計。'}]},
+ {t:'資產與負債',ic:'🏠',lead:'單位是「萬元」。例如 150 就是 150 萬。',f:[
+  {id:'cash',l:'現金與存款',u:'萬',s:10,min:0,max:100000,def:60},
+  {id:'inv',l:'投資（股票、基金、ETF、投資型保單）',u:'萬',s:10,min:0,max:100000,def:200},
+  {id:'house',l:'不動產（市值）',u:'萬',s:50,min:0,max:100000,def:1800,h:'自住房屋也填，但退休試算不會拿來花。'},
+  {id:'debt',l:'負債總額（房貸、車貸、信貸）',u:'萬',s:10,min:0,max:100000,def:720}]},
+ {t:'保障檢查',ic:'🛡️',lead:'看看家人的保護夠不夠。',f:[
+  {id:'life_ins',l:'壽險總保額（含定期、終身）',u:'萬',s:50,min:0,max:100000,def:500},
+  {id:'p_med',type:'chip',l:'醫療險（實支實付／住院日額）',def:1},
+  {id:'p_cri',type:'chip',l:'重大疾病／癌症險',def:1},
+  {id:'p_dis',type:'chip',l:'失能／長照保障',def:0,h:'失能或需要長期照顧時，收入中斷、開銷增加，這項常被忽略。'},
+  {id:'p_acc',type:'chip',l:'意外險',def:1}]},
+ {t:'退休與目標',ic:'🎯',lead:'用今天的物價想就好，系統會自動換算通膨。',f:[
+  {id:'rmon',l:'退休後每月想花',u:'元',s:5000,min:0,max:1000000,def:65000,h:'以今天的購買力計算。'},
+  {id:'pen',l:'退休後每月可領年金',u:'元',s:1000,min:0,max:500000,def:22000,h:'勞保年金＋勞退月領等，可到勞保局網站試算。'},
+  {id:'dca',l:'現在每月固定投資',u:'元',s:1000,min:0,max:1000000,def:12000},
+  {id:'edu',l:'子女教育金（尚需準備）',u:'萬',s:10,min:0,max:10000,def:200,h:'沒有就填 0。'},
+  {id:'eduy',l:'距離需要用到教育金還有',u:'年',s:1,min:1,max:25,def:10,h:'例如最小孩子還有幾年上大學。'},
+  {id:'will',type:'chip',l:'已立遺囑或做過傳承安排',def:0}],
+  adv:[
+  {id:'cpi',l:'預估每年通膨',u:'%',s:.5,min:0,max:6,def:2},
+  {id:'ror1',l:'退休前投資年報酬',u:'%',s:.5,min:0,max:10,def:5,h:'保守一點比較穩。'},
+  {id:'ror2',l:'退休後投資年報酬',u:'%',s:.5,min:0,max:8,def:3}]}
+];
+var ALL=[];STEPS.forEach(function(s){s.f.concat(s.adv||[]).forEach(function(x){ALL.push(x)})});
+var KEY='fp2_data_v1',D={},step=0,demo=true;
+
+function defaults(){var o={};ALL.forEach(function(x){o[x.id]=x.def});return o}
+function load(){D=defaults();try{var s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.d){for(var k in s.d)D[k]=s.d[k];demo=!!s.demo}}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({d:D,demo:demo}))}catch(e){}}
+function toast(m){var t=document.getElementById('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(function(){t.style.display='none'},2600)}
+function num(id){var v=parseFloat(D[id]);return isNaN(v)?0:v}
+function fmt(x,d){return Number(x).toLocaleString('zh-TW',{maximumFractionDigits:d||0})}
+function wan(x){x=Math.round(x);if(Math.abs(x)>=10000)return fmt(x/10000,2)+' 億';return fmt(x)+' 萬'}
+function clamp(x,a,b){return Math.max(a,Math.min(b,x))}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;')}
+
+/* ===== 填寫畫面 ===== */
+function field(x){
+ var h='<div class="f">';
+ if(x.type==='text'){h+='<label>'+x.l+'</label><div class="st"><div class="box"><input type="text" style="text-align:left;padding:0 14px;font-size:20px" value="'+esc(D[x.id])+'" oninput="setv(\''+x.id+'\',this.value,true)"></div></div>';return h+'</div>'}
+ if(x.type==='chip'){h+='<label>'+x.l+'</label>'+(x.h?'<div class="h">'+x.h+'</div>':'')+'<div class="chips"><button class="chip'+(D[x.id]==1?' on':'')+'" onclick="setv(\''+x.id+'\',1)">有</button><button class="chip'+(D[x.id]==0?' on':'')+'" onclick="setv(\''+x.id+'\',0)">沒有</button></div>';return h+'</div>'}
+ h+='<label>'+x.l+'</label>'+(x.h?'<div class="h">'+x.h+'</div>':'')+'<div class="st"><button onclick="bump(\''+x.id+'\',-1)">−</button><div class="box"><input id="in_'+x.id+'" type="number" inputmode="decimal" value="'+D[x.id]+'" oninput="setv(\''+x.id+'\',this.value,true)"><span class="u">'+x.u+'</span></div><button onclick="bump(\''+x.id+'\',1)">＋</button></div></div>';
+ return h}
+function byId(id){for(var i=0;i<ALL.length;i++)if(ALL[i].id===id)return ALL[i]}
+function bump(id,dir){var x=byId(id);var v=num(id)+dir*x.s;v=clamp(Math.round(v*100)/100,x.min,x.max);D[id]=v;var e=document.getElementById('in_'+id);if(e)e.value=v;touched();}
+function setv(id,v,quiet){var x=byId(id);if(x.type==='text'){D[id]=v}else if(x.type==='chip'){D[id]=v}else{D[id]=v===''?0:clamp(parseFloat(v)||0,x.min,x.max)}touched();if(!quiet)drawFill()}
+function touched(){if(demo){demo=false;document.getElementById('demoBadge').style.display='none'}save();var m=document.getElementById('miniScore');if(m)m.innerHTML=miniHtml()}
+function miniHtml(){var R=calc();return '目前健康分數 <b style="color:'+R.col+'">'+R.score+'</b> 分　'+R.face+' '+R.level}
+function drawFill(){
+ var s=STEPS[step],h='<div class="mini" id="miniScore">'+miniHtml()+'</div><div class="card"><div class="dots">';
+ for(var i=0;i<STEPS.length;i++)h+='<div class="dot'+(i<=step?' on':'')+'"></div>';
+ h+='</div><div class="stepname">第 '+(step+1)+' 步，共 '+STEPS.length+' 步</div><h2>'+s.ic+' '+s.t+'</h2><div class="lead">'+s.lead+'</div>';
+ s.f.forEach(function(x){h+=field(x)});
+ if(s.adv){h+='<details class="adv"><summary>進階假設（通常不用改）</summary>';s.adv.forEach(function(x){h+=field(x)});h+='</details>'}
+ h+='</div><div class="nav">';
+ if(step>0)h+='<button class="btn g" onclick="go(-1)">← 上一步</button>';
+ h+=step<STEPS.length-1?'<button class="btn" onclick="go(1)">下一步 →</button>':'<button class="btn o" onclick="show(\'res\')">看我的健檢結果 ✓</button>';
+ h+='</div><div class="nav" style="margin-top:14px"><button class="btn g" style="font-size:15px;padding:10px" onclick="clearAll()">清空重填</button><button class="btn g" style="font-size:15px;padding:10px" onclick="resetDemo()">回到範例</button></div>';
+ document.getElementById('fill').innerHTML=h;window.scrollTo(0,0)}
+function go(d){step=clamp(step+d,0,STEPS.length-1);drawFill()}
+function clearAll(){if(!confirm('確定清空所有欄位？（資料只存在這台裝置）'))return;D={};ALL.forEach(function(x){D[x.id]=x.type==='text'?'':(x.type==='chip'?0:0)});['age','ret','life'].forEach(function(k){D[k]=byId(k).def});['cpi','ror1','ror2'].forEach(function(k){D[k]=byId(k).def});demo=false;document.getElementById('demoBadge').style.display='none';save();step=0;drawFill();toast('已清空')}
+function resetDemo(){D=defaults();demo=true;document.getElementById('demoBadge').style.display='';save();step=0;drawFill();toast('已回到範例資料')}
+function show(w){document.getElementById('fill').style.display=w==='fill'?'block':'none';document.getElementById('res').style.display=w==='res'?'block':'none';document.getElementById('tabFill').className='tab'+(w==='fill'?' on':'');document.getElementById('tabRes').className='tab'+(w==='res'?' on':'');if(w==='res')drawReport();else drawFill();window.scrollTo(0,0)}
+
+/* ===== 計算 ===== */
+function sim(o){var age=num('age'),ret=o.ret,life=Math.max(num('life'),ret+1),cpi=num('cpi')/100,r1=num('ror1')/100,r2=num('ror2')/100;
+ var spend=Math.max(o.rmon-num('pen'),0)*12/10000,contrib=o.dca*12/10000,bal=num('cash')+num('inv'),series=[],depl=null,balRet=null;
+ for(var a=age;a<=life;a++){series.push({a:a,v:bal});if(a===ret)balRet=bal;
+  if(a<ret){bal=bal*(1+r1)+contrib}else{bal=bal*(1+r2)-spend*Math.pow(1+cpi,a-age);if(bal<=0&&depl===null){depl=a+1}if(depl!==null)bal=0}}
+ if(balRet===null)balRet=bal;var need=0;for(var a2=ret;a2<life;a2++)need+=spend*Math.pow(1+cpi,a2-age)/Math.pow(1+r2,a2-ret);
+ return {series:series,depl:depl,balRet:balRet,need:need,ach:need>0?balRet/need:1}}
+function calc(){
+ var R={};var age=num('age'),ret=Math.max(num('ret'),age),life=Math.max(num('life'),ret+1);
+ var inc=num('inc'),exp=num('exp'),pay=num('pay');
+ var cash=num('cash'),inv=num('inv'),house=num('house'),debt=num('debt');
+ var assets=cash+inv+house+num('inv')*0;R.assets=cash+inv+house;R.debt=debt;R.net=R.assets-debt;R.liquid=cash+inv;
+ // 1 緊急預備金
+ var outgo=exp+pay;R.emMonths=outgo>0?cash*10000/outgo:0;
+ var sEm=clamp(R.emMonths/6*100,0,100);
+ // 2 儲蓄
+ R.surplus=inc-exp-pay;R.saveRate=inc>0?R.surplus/inc:0;
+ var sSav=clamp(R.saveRate/0.2*100,0,100);
+ // 3 負債
+ R.debtRatio=R.assets>0?debt/R.assets:(debt>0?1:0);R.burden=inc>0?pay/inc:0;
+ var sDebt=clamp(100-Math.max(R.debtRatio-0.3,0)/0.4*60-Math.max(R.burden-0.25,0)/0.25*40,0,100);
+ // 4 保障（雙十法則簡化版）
+ var dep=num('dep');var years=dep>0?LAW.lifeProtYears:1;
+ R.lifeNeed=debt+(exp*12/10000)*years+num('edu')-R.liquid;R.lifeNeed=Math.max(R.lifeNeed,0);
+ R.lifeGap=Math.max(R.lifeNeed-num('life_ins'),0);
+ var lr=R.lifeNeed>0?clamp(num('life_ins')/R.lifeNeed,0,1):1;
+ var kinds=num('p_med')+num('p_cri')+num('p_dis')+num('p_acc');R.kinds=kinds;
+ var sProt=lr*50+kinds/4*50;
+ // 5 退休
+ var ret0={ret:ret,dca:num('dca'),rmon:num('rmon')};
+ var B=sim(ret0);
+ R.series=B.series;R.depl=B.depl;R.balRet=B.balRet;R.retNeed=B.need;R.ach=B.ach;R.retGap=Math.max(B.need-B.balRet,0);
+ var yrs=ret-age,fvf=0,r1=num('ror1')/100,cpi=num('cpi')/100;for(var k=0;k<yrs;k++)fvf+=Math.pow(1+r1,k);
+ R.extraMon=(R.retGap>0&&fvf>0)?R.retGap/fvf*10000/12:0;
+ R.extraRound=Math.ceil(R.extraMon/1000)*1000;
+ R.series2=null;if(R.extraRound>0){var S2=sim({ret:ret,dca:num('dca')+R.extraRound,rmon:num('rmon')});R.series2=S2.series;R.ach2=S2.ach}
+ R.delay=null;if(B.ach<1){for(var d=1;d<=10;d++){if(ret+d>=life-1)break;var Sd=sim({ret:ret+d,dca:num('dca'),rmon:num('rmon')});if(Sd.ach>=1){R.delay=d;break}}}
+ R.cutTo=null;if(B.ach<1&&num('rmon')>num('pen')){var lo=num('pen'),hi=num('rmon');if(sim({ret:ret,dca:num('dca'),rmon:lo}).ach>=1){for(var it=0;it<30;it++){var mid=(lo+hi)/2;if(sim({ret:ret,dca:num('dca'),rmon:mid}).ach>=1)lo=mid;else hi=mid}R.cutTo=Math.floor(lo/1000)*1000}}
+ R.monthNow=Math.max(num('rmon')-num('pen'),0);
+ // 教育金
+ var ey=Math.max(num('eduy'),1),rr=0.03/12,ff=0;for(var q=0;q<ey*12;q++)ff+=Math.pow(1+rr,q);
+ R.eduMon=num('edu')>0?Math.ceil(num('edu')*10000/ff/100)*100:0;
+ // 備用金
+ R.emNeed=outgo*6/10000;R.emGap=Math.max(R.emNeed-cash,0);
+ var sRet=clamp(R.ach*100,0,100);
+ R.dim=[{k:'備用金',s:sEm},{k:'儲蓄力',s:sSav},{k:'負債',s:sDebt},{k:'保障',s:sProt},{k:'退休',s:sRet}];
+ R.score=Math.round((sEm+sSav+sDebt+sProt+sRet)/5);
+ var lv=lvl(R.score);R.level=lv.t;R.col=lv.c;R.cls=lv.cl;R.face=lv.f;
+ // 傳承
+ R.estOver=Math.max(R.net-LAW.estate116,0);R.estOver115=Math.max(R.net-LAW.estate115,0);
+ R.giftYears=R.estOver>0?Math.ceil(R.estOver/LAW.gift116):0;
+ return R}
+function lvl(s){return s>=75?{t:'狀況良好',c:'#16a34a',cl:'t-g',f:'😀'}:s>=50?{t:'有幾項要留意',c:'#ea8a0c',cl:'t-o',f:'🙂'}:{t:'建議優先改善',c:'#dc2626',cl:'t-r',f:'😟'}}
+function colOf(s){return s>=75?'#16a34a':s>=50?'#ea8a0c':'#dc2626'}
+
+/* ===== 圖表 ===== */
+function gauge(score,col){var L=Math.PI*90,p=score/100*L;
+ return '<svg viewBox="0 0 220 140" width="100%" style="max-width:300px"><path d="M20 115 A90 90 0 0 1 200 115" fill="none" stroke="#e5eef0" stroke-width="20" stroke-linecap="round"/><path d="M20 115 A90 90 0 0 1 200 115" fill="none" stroke="'+col+'" stroke-width="20" stroke-linecap="round" stroke-dasharray="'+p.toFixed(1)+' '+L.toFixed(1)+'"/><text x="110" y="100" text-anchor="middle" font-size="46" font-weight="900" fill="'+col+'">'+score+'</text><text x="110" y="128" text-anchor="middle" font-size="15" fill="#5b6785" font-weight="700">財務健康分數（滿分 100）</text></svg>'}
+function radar(dim){var cx=150,cy=140,R=95,n=dim.length,g='';
+ function pt(i,r){var a=(-90+360/n*i)*Math.PI/180;return [cx+r*Math.cos(a),cy+r*Math.sin(a)]}
+ [.25,.5,.75,1].forEach(function(f){var p=[];for(var i=0;i<n;i++)p.push(pt(i,R*f).map(function(v){return v.toFixed(1)}).join(','));g+='<polygon points="'+p.join(' ')+'" fill="none" stroke="#d5e1e4" stroke-width="1"/>'});
+ for(var i=0;i<n;i++){var e=pt(i,R);g+='<line x1="'+cx+'" y1="'+cy+'" x2="'+e[0].toFixed(1)+'" y2="'+e[1].toFixed(1)+'" stroke="#d5e1e4"/>'}
+ var p=[];dim.forEach(function(d,i){p.push(pt(i,R*d.s/100).map(function(v){return v.toFixed(1)}).join(','))});
+ g+='<polygon points="'+p.join(' ')+'" fill="rgba(20,184,166,.28)" stroke="#0f766e" stroke-width="3"/>';
+ dim.forEach(function(d,i){var q=pt(i,R*d.s/100),l=pt(i,R+24);g+='<circle cx="'+q[0].toFixed(1)+'" cy="'+q[1].toFixed(1)+'" r="5" fill="'+colOf(d.s)+'"/><text x="'+l[0].toFixed(1)+'" y="'+(l[1]+5).toFixed(1)+'" text-anchor="middle" font-size="15" font-weight="800" fill="#1f2a44">'+d.k+'</text>'});
+ return '<svg viewBox="0 0 300 275" width="100%" style="max-width:340px">'+g+'</svg>'}
+function donut(parts){var tot=0;parts.forEach(function(p){tot+=p.v});if(tot<=0)return '';var C=2*Math.PI*60,off=0,g='';
+ parts.forEach(function(p){var l=p.v/tot*C;g+='<circle r="60" cx="90" cy="90" fill="none" stroke="'+p.c+'" stroke-width="30" stroke-dasharray="'+l.toFixed(1)+' '+(C-l).toFixed(1)+'" stroke-dashoffset="'+(-off).toFixed(1)+'" transform="rotate(-90 90 90)"/>';off+=l});
+ return '<svg viewBox="0 0 180 180" width="170"><circle r="60" cx="90" cy="90" fill="none" stroke="#eef3f4" stroke-width="30"/>'+g+'<text x="90" y="86" text-anchor="middle" font-size="13" fill="#5b6785" font-weight="700">總資產</text><text x="90" y="108" text-anchor="middle" font-size="18" font-weight="900" fill="#1f2a44">'+wan(tot)+'</text></svg>'}
+function curve(R){var s=R.series;if(s.length<2)return '';var W=640,H=250,pl=48,pr=14,pt=16,pb=34;var mx=0;s.forEach(function(p){if(p.v>mx)mx=p.v});if(R.series2)R.series2.forEach(function(p){if(p.v>mx)mx=p.v});if(mx<=0)mx=1;
+ var a0=s[0].a,a1=s[s.length-1].a;function X(a){return pl+(a-a0)/(a1-a0)*(W-pl-pr)}function Y(v){return pt+(1-v/mx)*(H-pt-pb)}
+ var ln='',pts=[];s.forEach(function(p){pts.push(X(p.a).toFixed(1)+','+Y(p.v).toFixed(1))});
+ var area='M'+X(a0).toFixed(1)+','+Y(0).toFixed(1)+' L'+pts.join(' L')+' L'+X(a1).toFixed(1)+','+Y(0).toFixed(1)+' Z';
+ var g='<path d="'+area+'" fill="rgba(20,184,166,.18)"/>';
+ if(R.series2){var p2=[];R.series2.forEach(function(p){p2.push(X(p.a).toFixed(1)+','+Y(p.v).toFixed(1))});g+='<polyline points="'+p2.join(' ')+'" fill="none" stroke="#16a34a" stroke-width="3.5" stroke-dasharray="9 6" stroke-linejoin="round"/>'}
+ g+='<polyline points="'+pts.join(' ')+'" fill="none" stroke="'+(R.depl?'#dc2626':'#0f766e')+'" stroke-width="3.5" stroke-linejoin="round"/>';
+ for(var i=0;i<=4;i++){var v=mx*i/4,y=Y(v);g+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+y.toFixed(1)+'" y2="'+y.toFixed(1)+'" stroke="#e5eef0"/><text x="'+(pl-6)+'" y="'+(y+5).toFixed(1)+'" text-anchor="end" font-size="13" fill="#5b6785">'+(v>=10000?fmt(v/10000,1)+'億':fmt(v))+'</text>'}
+ var ra=clamp(num('ret'),a0,a1);g+='<line x1="'+X(ra).toFixed(1)+'" x2="'+X(ra).toFixed(1)+'" y1="'+pt+'" y2="'+(H-pb)+'" stroke="#ea8a0c" stroke-width="2" stroke-dasharray="6 5"/><text x="'+X(ra).toFixed(1)+'" y="'+(pt+12)+'" text-anchor="'+(ra>(a0+a1)/2?'end':'start')+'" font-size="14" font-weight="800" fill="#ea8a0c"> 退休 '+ra+' 歲 </text>';
+ if(R.depl){var dx=X(clamp(R.depl,a0,a1));g+='<circle cx="'+dx.toFixed(1)+'" cy="'+Y(0).toFixed(1)+'" r="7" fill="#dc2626"/><text x="'+dx.toFixed(1)+'" y="'+(H-pb-10)+'" text-anchor="end" font-size="14" font-weight="800" fill="#dc2626">約 '+R.depl+' 歲用完 </text>'}
+ var step=Math.max(5,Math.ceil((a1-a0)/6/5)*5);for(var a=Math.ceil(a0/5)*5;a<=a1;a+=step)g+='<text x="'+X(a).toFixed(1)+'" y="'+(H-10)+'" text-anchor="middle" font-size="13" fill="#5b6785">'+a+'歲</text>';
+ return '<svg viewBox="0 0 '+W+' '+H+'" width="100%">'+g+'</svg>'}
+
+/* ===== 結果頁 ===== */
+function drawReport(){
+ var R=calc(),h='';var nm=D.name?esc(D.name):'您';
+ h+='<div class="rh"><h1>'+nm+' 的財務健檢</h1><p>'+rocToday()+(demo?'　·　目前顯示的是範例資料':'')+'</p></div>';
+ // hero
+ h+='<div class="card hero"><div class="g">'+gauge(R.score,R.col)+'</div><div class="s"><span class="tag '+R.cls+'">'+R.face+' '+R.level+'</span><div class="say">'+headline(R)+'</div><div class="legend"><span><i style="background:#16a34a"></i>75分以上 良好</span><span><i style="background:#ea8a0c"></i>50–74 留意</span><span><i style="background:#dc2626"></i>50以下 優先改善</span></div></div></div>';
+ h+='<div class="card"><h2>🕳️ 理財缺口總覽</h2><div class="lead">綠色是已準備好的，紅色斜線是還缺的。</div>'+gapChart(R)+'</div>';
+ // radar + bars
+ h+='<div class="card"><h2>📊 五個面向，一眼看出強弱</h2><div style="text-align:center">'+radar(R.dim)+'</div>';
+ R.dim.forEach(function(d){h+='<div class="row"><span class="n">'+d.k+'</span><span class="b"><i style="width:'+Math.round(d.s)+'%;background:'+colOf(d.s)+'"></i></span><span class="x" style="color:'+colOf(d.s)+'">'+Math.round(d.s)+'</span></div>'});
+ h+='</div>';
+ // kpis
+ h+='<div class="grid">';
+ h+=kpi('家裡的淨資產',wan(R.net),'總資產 '+wan(R.assets)+'，負債 '+wan(R.debt));
+ h+=kpi('每月結餘',fmt(R.surplus)+' 元',(R.surplus>=0?'儲蓄率 ':'入不敷出，儲蓄率 ')+fmt(R.saveRate*100,0)+'%（建議 20% 以上）',R.surplus<0?'#dc2626':null);
+ h+=kpi('備用金可撐',fmt(R.emMonths,1)+' 個月','建議 6 個月（含貸款還款）',R.emMonths<3?'#dc2626':R.emMonths<6?'#ea8a0c':'#16a34a');
+ h+=kpi('貸款負擔',fmt(R.burden*100,0)+'% 月收入','建議不超過 25–30%',R.burden>0.3?'#dc2626':R.burden>0.25?'#ea8a0c':'#16a34a');
+ h+='</div><div style="height:14px"></div>';
+ h+='<div class="card"><h2>💸 每月的錢都去哪了</h2><div class="lead">每月收入 '+fmt(num('inc'))+' 元</div>'+budgetBar(R)+'</div>';
+ // assets donut
+ var parts=[{n:'現金存款',v:num('cash'),c:'#14b8a6'},{n:'投資',v:num('inv'),c:'#3b82f6'},{n:'不動產',v:num('house'),c:'#f59e0b'}];
+ h+='<div class="card"><h2>🧩 資產長什麼樣子</h2><div style="display:flex;flex-wrap:wrap;align-items:center;gap:14px;justify-content:center">'+donut(parts)+'<div>';
+ parts.forEach(function(p){h+='<div class="row"><span style="width:14px;height:14px;border-radius:4px;background:'+p.c+';flex:none"></span><span class="n" style="width:84px">'+p.n+'</span><span class="x" style="width:90px">'+wan(p.v)+'</span></div>'});
+ h+='<div class="row"><span style="width:14px;flex:none"></span><span class="n" style="width:84px;color:#dc2626">負債</span><span class="x" style="width:90px;color:#dc2626">'+wan(R.debt)+'</span></div></div></div></div>';
+ // retirement
+ var ac=clamp(R.ach*100,0,100);
+ h+='<div class="card"><h2>🌅 退休夠不夠用</h2><div class="lead">退休後每月想花 '+fmt(num('rmon'))+' 元（今天的物價），扣掉年金 '+fmt(num('pen'))+' 元，每月要靠自己準備約 '+fmt(R.monthNow)+' 元。</div>';
+ h+='<div style="font-size:15px;color:var(--sub);font-weight:700">退休準備達成率</div><div class="bar" style="height:22px"><i style="width:'+ac.toFixed(0)+'%;background:'+colOf(ac)+'"></i></div><div style="display:flex;justify-content:space-between;font-weight:800"><span style="color:'+colOf(ac)+'">'+fmt(R.ach*100,0)+'%</span><span style="color:var(--sub);font-size:15px">需要 '+wan(R.retNeed)+'　預估 '+wan(R.balRet)+'</span></div>';
+ h+='<div class="legend" style="margin-top:8px"><span><i style="background:'+(R.depl?'#dc2626':'#0f766e')+'"></i>目前計畫</span>'+(R.series2?'<span><i style="background:#16a34a"></i>多投入 '+fmt(R.extraRound)+' 元/月後</span>':'')+'<span><i style="background:#ea8a0c"></i>退休年齡</span></div><div style="margin-top:6px">'+curve(R)+'</div><div class="note">折線是「可動用的現金與投資」隨年齡的變化（不含自住房屋）。'+(R.depl?'依目前假設，資產約在 <b>'+R.depl+' 歲</b>用完。':'依目前假設，資產可以撐到 <b>'+num('life')+' 歲</b>。')+(R.retGap>0&&R.extraMon>0?' 想補足缺口，每月要再多投入約 <b>'+fmt(Math.ceil(R.extraMon/1000)*1000)+' 元</b>。':'')+'</div></div>';
+ // protection
+ var need=R.lifeNeed,have=num('life_ins');var mxp=Math.max(need,have,1);
+ h+='<div class="card"><h2>🛡️ 家人的保護</h2><div class="lead">萬一發生意外，家人需要多少錢才能安穩過日子？</div>';
+ h+='<div class="row"><span class="n" style="width:110px">壽險需求</span><span class="b" style="height:18px"><i style="width:'+(need/mxp*100).toFixed(0)+'%;background:#94a3b8"></i></span><span class="x" style="width:84px">'+wan(need)+'</span></div>';
+ h+='<div class="row"><span class="n" style="width:110px">目前保額</span><span class="b" style="height:18px"><i style="width:'+(have/mxp*100).toFixed(0)+'%;background:'+(R.lifeGap>0?'#ea8a0c':'#16a34a')+'"></i></span><span class="x" style="width:84px">'+wan(have)+'</span></div>';
+ h+='<div style="font-weight:900;font-size:19px;margin:8px 0;color:'+(R.lifeGap>0?'#dc2626':'#16a34a')+'">'+(R.lifeGap>0?'壽險缺口約 '+wan(R.lifeGap):'壽險保額足夠')+'</div>';
+ h+='<div class="chips" style="margin-top:6px">'+[['醫療險','p_med'],['重大疾病','p_cri'],['失能長照','p_dis'],['意外險','p_acc']].map(function(x){var on=num(x[1])==1;return '<span class="chip'+(on?' on':'')+'" style="cursor:default">'+(on?'✓ ':'✗ ')+x[0]+'</span>'}).join('')+'</div>';
+ h+='<div class="note">壽險需求＝負債＋家庭生活費×'+(num('dep')>0?LAW.lifeProtYears:1)+'年＋子女教育金－可動用資產。這是簡化的雙十法則概算，不是保單建議。</div></div>';
+ // legacy
+ h+='<div class="card"><h2>🎁 傳承與稅（資訊提醒）</h2>';
+ h+='<div class="lead">淨資產 '+wan(R.net)+'，對照遺產稅免稅額：</div>';
+ h+='<div class="grid"><div class="kpi"><div class="k">今年（115年）</div><div class="v" style="font-size:22px">'+LAW.estate115+' 萬</div><div class="d">贈與每人每年 '+LAW.gift115+' 萬</div></div><div class="kpi"><div class="k">明年（116年）</div><div class="v" style="font-size:22px">'+LAW.estate116+' 萬</div><div class="d">贈與每人每年 '+LAW.gift116+' 萬</div></div></div>';
+ h+='<div style="font-weight:800;margin-top:10px;color:'+(R.estOver>0?'#ea8a0c':'#16a34a')+'">'+(R.estOver>0?'淨資產超過 116 年免稅額約 '+wan(R.estOver)+'，可考慮分年贈與（約 '+R.giftYears+' 年）、保險或信託規劃。':'目前淨資產未超過免稅額，暫時不需為遺產稅特別規劃。')+(num('will')?'':' 也建議評估遺囑，避免依法定比例分配不符心意。')+'</div>';
+ h+='<div class="note">此處只比較淨資產與免稅額，未計入配偶、子女等各項扣除額，實際稅額請與會計師或地政、國稅機關確認。</div></div>';
+ h+='<div style="font-size:22px;font-weight:900;margin:18px 4px 8px">🔧 缺口怎麼補？實務解決方案</div>'+solutions(R)+'<div class="note">以上為規劃概念與試算，不指定任何公司或商品；實際做法請依個人狀況與專業顧問討論。</div>';
+ // actions
+ h+='<div class="card"><h2>✅ 下一步，先做這三件事</h2>'+actions(R)+'</div>';
+ h+='<div class="note"><b>說明與限制：</b>本頁為依您輸入資料所做的概算，不構成投資、保險或稅務建議，也不代表任何保險商品推薦。報酬、通膨為假設值，實際會變動。投資型商品有盈虧風險。<br>數字依據：遺產稅／贈與稅免稅額取自財政部公告（115年 1,333萬／244萬；116年 1,492萬／273萬，2026-12-01 公告）；勞保老年年金法定請領年齡 115 年起為 65 歲（勞保局）。資料只存在這台裝置，不會上傳。</div>';
+ document.getElementById('report').innerHTML=h}
+function kpi(k,v,d,c){return '<div class="kpi"><div class="k">'+k+'</div><div class="v"'+(c?' style="color:'+c+'"':'')+'>'+v+'</div><div class="d">'+d+'</div></div>'}
+function headline(R){var w=R.dim.slice().sort(function(a,b){return a.s-b.s})[0],b=R.dim.slice().sort(function(a,b){return b.s-a.s})[0];
+ return '最強的是「'+b.k+'」，最需要加強的是「'+w.k+'」。'}
+function actions(R){var L=[];
+ var m={
+  '備用金':['先把備用金補到 6 個月','目前約 '+fmt(R.emMonths,1)+' 個月。可先把每月結餘固定轉入活存或貨幣型帳戶，目標約 '+wan(Math.max((num('exp')+num('pay'))*6/10000-num('cash'),0))+'。'],
+  '儲蓄力':['把每月結餘拉到收入的 20%','目前結餘 '+fmt(R.surplus)+' 元。先檢視固定支出，發薪日先轉出儲蓄再花費。'],
+  '負債':['降低負債壓力','貸款占月收入 '+fmt(R.burden*100,0)+'%。可評估高利率貸款優先還、或與銀行協商利率。'],
+  '保障':[R.lifeGap>0?'補足壽險缺口與缺少的保障':'補上缺少的保障項目',(R.lifeGap>0?'壽險缺口約 '+wan(R.lifeGap)+'。':'')+(num('p_dis')?'':'失能／長照保障尚未具備。')+'建議找專業顧問依需求逐項檢視，先確保基本保障。'],
+  '退休':['補強退休準備',R.depl?'資產約 '+R.depl+' 歲用完。':'目前達成率 '+fmt(R.ach*100,0)+'%。'+(R.extraMon>0?'每月多投入約 '+fmt(Math.ceil(R.extraMon/1000)*1000)+' 元可補足缺口，也可延後退休或調整退休後花費。':'')]
+ };
+ R.dim.slice().sort(function(a,b){return a.s-b.s}).slice(0,3).forEach(function(d,i){var t=m[d.k];L.push('<div class="act"><div class="no">'+(i+1)+'</div><div><b>'+t[0]+'</b><span>'+t[1]+'</span></div></div>')});
+ return L.join('')}
+
+function gapRows(R){var L=[];
+ L.push({n:'退休準備',need:R.retNeed,have:R.balRet,ic:'🌅'});
+ L.push({n:'壽險保障',need:R.lifeNeed,have:num('life_ins'),ic:'🛡️'});
+ if(num('edu')>0)L.push({n:'教育金',need:num('edu'),have:0,ic:'🎓'});
+ L.push({n:'緊急備用金',need:R.emNeed,have:num('cash'),ic:'🧰'});
+ return L}
+function gapChart(R){var h='';gapRows(R).forEach(function(g){var p=g.need>0?clamp(g.have/g.need,0,1):1,gap=Math.max(g.need-g.have,0);
+ h+='<div style="margin:12px 0"><div style="display:flex;justify-content:space-between;font-weight:800"><span>'+g.ic+' '+g.n+'</span><span style="color:'+(gap>0?'#dc2626':'#16a34a')+'">'+(gap>0?'缺口 '+wan(gap):'已足夠 ✓')+'</span></div>'
+ +'<div style="display:flex;height:26px;border-radius:13px;overflow:hidden;background:#fde2e2;margin:5px 0"><div style="width:'+(p*100).toFixed(1)+'%;background:linear-gradient(90deg,#14b8a6,#16a34a)"></div>'+(gap>0?'<div style="flex:1;background:repeating-linear-gradient(45deg,#f87171,#f87171 8px,#fca5a5 8px,#fca5a5 16px)"></div>':'')+'</div>'
+ +'<div style="font-size:14px;color:var(--sub)">已有 '+wan(g.have)+'　／　需要 '+wan(g.need)+'（'+fmt(p*100,0)+'%）</div></div>'});
+ return h}
+function budgetBar(R){var inc=num('inc');if(inc<=0)return '';var life=num('exp'),pay=num('pay'),inv=Math.min(num('dca'),Math.max(R.surplus,0)),rest=Math.max(R.surplus-num('dca'),0);
+ var tot=Math.max(inc,life+pay);function w(v){return (v/tot*100).toFixed(1)+'%'}
+ var segs=[['生活',life,'#3b82f6'],['貸款',pay,'#f59e0b'],['投資',inv,'#14b8a6'],['剩餘',rest,'#16a34a']];
+ var h='<div style="display:flex;height:34px;border-radius:12px;overflow:hidden;background:#eef3f4">';segs.forEach(function(x){if(x[1]>0)h+='<div style="width:'+w(x[1])+';background:'+x[2]+'"></div>'});h+='</div><div class="legend" style="margin-top:8px">';
+ segs.forEach(function(x){h+='<span><i style="background:'+x[2]+'"></i>'+x[0]+' '+fmt(x[1])+' 元（'+fmt(x[1]/inc*100,0)+'%）</span>'});
+ if(R.surplus<0)h+='<span style="color:#dc2626;font-weight:800">⚠ 每月超支 '+fmt(-R.surplus)+' 元</span>';
+ if(num('dca')>Math.max(R.surplus,0)&&R.surplus>=0)h+='<span style="color:#ea8a0c;font-weight:800">⚠ 每月固定投資比結餘多</span>';
+ return h+'</div>'}
+function opt(n,t,d,c){return '<div class="act"><div class="no" style="background:'+(c||'#0f766e')+'">'+n+'</div><div><b>'+t+'</b><span>'+d+'</span></div></div>'}
+function solutions(R){var h='';var any=false;
+ function card(t,sub,body){any=true;var li=0;body=body.replace(/>@</g,function(){return '>'+'ABCDEFG'.charAt(li++)+'<'});h+='<div class="card" style="border-left:6px solid #ea8a0c"><h2>🔧 '+t+'</h2><div class="lead">'+sub+'</div>'+body+'</div>'}
+ if(R.surplus<0){card('現金流缺口：每月超支 '+fmt(-R.surplus)+' 元','入不敷出會一直吃掉備用金，建議最優先處理。',
+  opt('@','先盤點固定支出','把訂閱、保費、通訊、保險、貸款逐項列出，找出可調降的 10–15%。')
+  +opt('@','貸款重新安排','與銀行談利率或還款期限；或把高利負債先整合，降低每月還款（總利息可能增加，要比較）。')
+  +opt('@','增加收入或暫停新增投資','兼職、加薪、副業皆可；缺口補平前，暫停新增的投資，先穩住現金流。'))}
+ if(R.emGap>0){var mo=R.surplus>0?Math.ceil(R.emGap*10000/R.surplus):0;card('備用金缺口：還差 '+wan(R.emGap),'目標是 6 個月的生活費與貸款還款，約 '+wan(R.emNeed)+'。',
+  opt('@','發薪日自動轉存','每月把結餘固定轉入隨時可提領的活存或貨幣型帳戶'+(mo?'，約 '+mo+' 個月可補滿。':'。'))
+  +opt('@','先停止新增風險性投資','備用金補到 3 個月前，投資金額先減半，等補齊再恢復。')
+  +opt('@','區分「備用金」與「投資」','備用金求隨時可用不求報酬，別與股票、基金混在一起。'))}
+ if(R.ach<1){var ob=opt('@','每月多投入約 '+fmt(R.extraRound)+' 元','現有每月 '+fmt(num('dca'))+' 元，調高到 '+fmt(num('dca')+R.extraRound)+' 元後，達成率可到 '+fmt(Math.min(R.ach2||1,1)*100,0)+'%（圖中綠色虛線）。');
+  if(R.delay&&R.delay<=5)ob+=opt('@','延後 '+R.delay+' 年退休','工作期間多存、退休後少領幾年，是最有效的槓桿之一。')
+  ;ob+=opt('@',R.cutTo?'退休後每月花費調整到約 '+fmt(R.cutTo)+' 元':'重新檢視退休後花費','目前設定 '+fmt(num('rmon'))+' 元（今天物價）。'+(R.cutTo?'調整後即可達成，並保有彈性。':'僅靠降低花費仍不足，建議與其他方案合併。'))
+  +opt('@','提高退休收入','勞保老年年金：年資滿 15 年者，每延後 1 年請領增給 4%（最多 5 年，+20%）。勞退新制：可在月工資 6% 內自願提繳，且自提金額可自當年度綜所稅所得全數扣除（勞動部）。','#2563eb')
+  +opt('@','活化自住房屋（高齡後考慮）','以房養老（不動產逆向抵押貸款）是金管會鼓勵銀行辦理的補充方式，需先了解成數、利率與對繼承的影響。','#2563eb')
+  +'<div class="note">可以組合：例如多投入一半的金額，加上延後 1 年退休，壓力會小很多。</div>';
+  card('退休缺口：還差 '+wan(R.retGap),R.depl?'依目前設定，資產約 '+R.depl+' 歲用完。':'達成率 '+fmt(R.ach*100,0)+'%。',ob)}
+ if(R.lifeGap>0){card('壽險缺口：約 '+wan(R.lifeGap),'家人需要的錢比目前保額多。',
+  opt('@','用「定期型」保障補足缺口','保障期間對應房貸與養育期，保費相對低；以「需求期間」而非終身來設計（僅為規劃概念，非商品推薦）。')
+  +opt('@','先降低負債','每還掉 100 萬負債，壽險需求就少 100 萬，兩邊同時改善。')
+  +opt('@','把保險金做好安排','指定受益人、搭配信託或分期給付，確保錢真正用在家人身上。','#2563eb'))}
+ if(!num('p_dis')||!num('p_med')||!num('p_cri')){card('保障缺口：缺少的項目','先確認社會保險與公司團保已經有哪些，再補不足的部分。',
+  (num('p_med')?'':opt('@','醫療保障','評估健保之外的自費項目與住院、手術的費用風險。'))
+  +(num('p_cri')?'':opt('@','重大疾病／癌症','這類風險的重點是「收入中斷」與長期治療費，不只是醫療費。'))
+  +(num('p_dis')?'':opt('@','失能／長照','失能後沒收入、開銷增加，需以「每月缺口」概念評估所需金額。')))}
+ if(R.eduMon>0){card('教育金：每月約 '+fmt(R.eduMon)+' 元','目標 '+wan(num('edu'))+'，'+num('eduy')+' 年後使用（假設年報酬 3%）。',
+  opt('@','專款專用、定期定額','設獨立帳戶，每月自動扣款，時間越長每月壓力越小。')
+  +opt('@','隨用款日接近降低風險','離用款日 3 年內，逐步轉向穩健資產，避免遇到市場下跌。')
+  +opt('@','準備備案','先確認學費目標（公私立、海外）、獎學金與助學貸款等，必要時調整目標金額。','#2563eb'))}
+ if(!any)h='<div class="card" style="border-left:6px solid #16a34a"><h2>🎉 目前沒有明顯缺口</h2><div class="lead">建議每年重新健檢一次，或在結婚、生子、換工作、購屋時更新。</div></div>';
+ return h}
+function rocToday(){var d=new Date();return '民國 '+(d.getFullYear()-1911)+' 年 '+(d.getMonth()+1)+' 月 '+d.getDate()+' 日'}
+
+/* ===== 存圖 ===== */
+function saveImg(){var el=document.getElementById('report');toast('產生圖片中…');
+ html2canvas(el,{scale:2,backgroundColor:'#f2f6f7',useCORS:true}).then(function(c){c.toBlob(function(b){
+  var f=new File([b],'財務健檢.png',{type:'image/png'});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:'財務健檢'}).catch(function(){})}
+  else{var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='財務健檢.png';document.body.appendChild(a);a.click();a.remove();toast('圖片已下載')}
+ },'image/png')}).catch(function(){toast('產生圖片失敗，請改用「列印 / 存成 PDF」')})}
+
+load();if(location.hash==='#res')setTimeout(function(){show('res')},0);if(!demo)document.getElementById('demoBadge').style.display='none';drawFill();
+</script>
+</body>
+</html>
