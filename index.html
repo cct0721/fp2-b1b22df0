@@ -121,13 +121,14 @@ var STEPS=[
   {id:'dep',l:'需要你照顧的家人',u:'人',s:1,min:0,max:8,def:3,h:'配偶、小孩、父母。沒有就填 0。'}]},
  {t:'每月收支',ic:'💰',lead:'一個月大概進來多少、花出去多少？',f:[
   {id:'inc',l:'每月收入（稅後）',u:'元',s:5000,min:0,max:2000000,def:90000},
-  {id:'exp',l:'每月生活花費',u:'元',s:5000,min:0,max:2000000,def:45000,h:'吃住交通、孩子、孝親等，不含貸款。'},
-  {id:'pay',l:'每月貸款還款',u:'元',s:1000,min:0,max:1000000,def:22000,h:'房貸、車貸、信貸合計。'}]},
+  {id:'exp',l:'每月生活花費',u:'元',s:5000,min:0,max:2000000,def:45000,h:'吃住交通、孩子、孝親等，不含貸款還款（貸款在第 3 步填）。'}]},
  {t:'資產與負債',ic:'🏠',lead:'單位是「萬元」。例如 150 就是 150 萬。',f:[
   {id:'cash',l:'現金與存款',u:'萬',s:10,min:0,max:100000,def:60},
   {id:'inv',l:'投資（股票、基金、ETF、投資型保單）',u:'萬',s:10,min:0,max:100000,def:200},
   {id:'house',l:'不動產（市值）',u:'萬',s:50,min:0,max:100000,def:1800,h:'自住房屋也填，但退休試算不會拿來花。'},
-  {id:'debt',l:'負債總額（房貸、車貸、信貸）',u:'萬',s:10,min:0,max:100000,def:720}]},
+  {id:'debt',l:'貸款餘額（房貸、車貸、信貸合計）',u:'萬',s:10,min:0,max:100000,def:500,h:'目前還沒還的本金。沒有貸款就填 0。'},
+  {id:'lm',l:'貸款剩餘期數',u:'月',s:12,min:0,max:480,def:288,h:'剩幾個月就填幾個月，例如還有 20 年＝240。'},
+  {id:'pay',l:'每月還款金額',u:'元',s:1000,min:0,max:1000000,def:22000,h:'每月實際繳的本息合計，系統會用這三個數字反推貸款利率。'}]},
  {t:'保障檢查',ic:'🛡️',lead:'看看家人的保護夠不夠。',f:[
   {id:'life_ins',l:'壽險總保額（含定期、終身）',u:'萬',s:50,min:0,max:100000,def:500},
   {id:'p_med',type:'chip',l:'醫療險（實支實付／住院日額）',def:1},
@@ -169,13 +170,14 @@ function field(x){
 function byId(id){for(var i=0;i<ALL.length;i++)if(ALL[i].id===id)return ALL[i]}
 function bump(id,dir){var x=byId(id);var v=num(id)+dir*x.s;v=clamp(Math.round(v*100)/100,x.min,x.max);D[id]=v;var e=document.getElementById('in_'+id);if(e)e.value=v;touched();}
 function setv(id,v,quiet){var x=byId(id);if(x.type==='text'){D[id]=v}else if(x.type==='chip'){D[id]=v}else{D[id]=v===''?0:clamp(parseFloat(v)||0,x.min,x.max)}touched();if(!quiet)drawFill()}
-function touched(){if(demo){demo=false;document.getElementById('demoBadge').style.display='none'}save();var m=document.getElementById('miniScore');if(m)m.innerHTML=miniHtml()}
+function touched(){if(demo){demo=false;document.getElementById('demoBadge').style.display='none'}save();var m=document.getElementById('miniScore');if(m)m.innerHTML=miniHtml();var lh=document.getElementById('loanHint');if(lh)lh.innerHTML=loanHint()}
 function miniHtml(){var R=calc();return '目前健康分數 <b style="color:'+R.col+'">'+R.score+'</b> 分　'+R.face+' '+R.level}
 function drawFill(){
  var s=STEPS[step],h='<div class="mini" id="miniScore">'+miniHtml()+'</div><div class="card"><div class="dots">';
  for(var i=0;i<STEPS.length;i++)h+='<div class="dot'+(i<=step?' on':'')+'"></div>';
  h+='</div><div class="stepname">第 '+(step+1)+' 步，共 '+STEPS.length+' 步</div><h2>'+s.ic+' '+s.t+'</h2><div class="lead">'+s.lead+'</div>';
  s.f.forEach(function(x){h+=field(x)});
+ if(s.t==='資產與負債')h+='<div id="loanHint">'+loanHint()+'</div>';
  if(s.adv){h+='<details class="adv"><summary>進階假設（通常不用改）</summary>';s.adv.forEach(function(x){h+=field(x)});h+='</details>'}
  h+='</div><div class="nav">';
  if(step>0)h+='<button class="btn g" onclick="go(-1)">← 上一步</button>';
@@ -293,6 +295,7 @@ function drawReport(){
  h+='<div class="card"><h2>🧩 資產長什麼樣子</h2><div style="display:flex;flex-wrap:wrap;align-items:center;gap:14px;justify-content:center">'+donut(parts)+'<div>';
  parts.forEach(function(p){h+='<div class="row"><span style="width:14px;height:14px;border-radius:4px;background:'+p.c+';flex:none"></span><span class="n" style="width:84px">'+p.n+'</span><span class="x" style="width:90px">'+wan(p.v)+'</span></div>'});
  h+='<div class="row"><span style="width:14px;flex:none"></span><span class="n" style="width:84px;color:#dc2626">負債</span><span class="x" style="width:90px;color:#dc2626">'+wan(R.debt)+'</span></div></div></div></div>';
+ h+=loanCard(R);
  // retirement
  var ac=clamp(R.ach*100,0,100);
  h+='<div class="card"><h2>🌅 退休夠不夠用</h2><div class="lead">退休後每月想花 '+fmt(num('rmon'))+' 元（今天的物價），扣掉年金 '+fmt(num('pen'))+' 元，每月要靠自己準備約 '+fmt(R.monthNow)+' 元。</div>';
@@ -381,6 +384,49 @@ function solutions(R){var h='';var any=false;
   +opt('@','隨用款日接近降低風險','離用款日 3 年內，逐步轉向穩健資產，避免遇到市場下跌。')
   +opt('@','準備備案','先確認學費目標（公私立、海外）、獎學金與助學貸款等，必要時調整目標金額。','#2563eb'))}
  if(!any)h='<div class="card" style="border-left:6px solid #16a34a"><h2>🎉 目前沒有明顯缺口</h2><div class="lead">建議每年重新健檢一次，或在結婚、生子、換工作、購屋時更新。</div></div>';
+ return h}
+/* ===== 貸款反推 ===== */
+function loanCalc(){
+ var B=num('debt')*10000,n=Math.round(num('lm')),P=num('pay');var L={has:B>0,ok:false,msg:'',B:B,n:n,P:P};
+ if(B<=0){L.has=false;return L}
+ if(n<=0||P<=0){L.msg='請填寫「剩餘期數」與「每月還款金額」，才能反推利率與還清時間。';return L}
+ if(P*n<B*0.9999){L.msg='無法反推利率：每月還款 '+fmt(P)+' 元 × 剩餘 '+fmt(n)+' 期 ＝ '+fmt(P*n/10000,1)+' 萬，還不到貸款餘額 '+fmt(B/10000,1)+' 萬。請確認期數、月付或餘額是否填錯（若是寬限期只繳利息或到期還本，也無法用這個算法反推）。';return L}
+ var r=0;
+ if(P*n>B*1.0001){var lo=0,hi=1;for(var i=0;i<200;i++){var m=(lo+hi)/2,pm=B*m/(1-Math.pow(1+m,-n));if(pm>P)hi=m;else lo=m}r=(lo+hi)/2}
+ L.ok=true;L.r=r;L.apr=r*12*100;
+ var bal=B,pts=[{t:0,v:B}],tot=0;
+ for(var k=1;k<=n;k++){var it=bal*r;tot+=it;bal=bal+it-P;if(bal<0)bal=0;if(k%12===0||k===n)pts.push({t:k/12,v:bal})}
+ L.pts=pts;L.totInt=tot;
+ var d=new Date();var mm=d.getMonth()+n;var y=d.getFullYear()+Math.floor(mm/12),mo=mm%12+1;L.endY=y-1911;L.endM=mo;L.endTxt='民國 '+(y-1911)+' 年 '+mo+' 月';
+ L.warn=L.apr>15?'反推出的年利率偏高（'+fmt(L.apr,1)+'%），請確認三個數字是否正確。':'';
+ return L}
+function loanHint(){var L=loanCalc();if(!L.has)return '';
+ if(!L.ok)return '<div style="margin-top:12px;padding:12px;border-radius:12px;background:#fde8e8;color:#b91c1c;font-weight:700;font-size:16px">⚠ '+L.msg+'</div>';
+ return '<div style="margin-top:12px;padding:12px;border-radius:12px;background:#e6f6f3;color:#0f766e;font-weight:800;font-size:17px">反推年利率'+(L.apr<0.005?'約 0%（無利息）':'約 '+fmt(L.apr,2)+'%')+'　·　預計 '+L.endTxt+' 還清'+(L.warn?'<div style="color:#b45309;font-size:15px;margin-top:4px">⚠ '+L.warn+'</div>':'')+'</div>'}
+function loanChart(R,L){
+ var yrs=Math.min(Math.ceil(L.n/12),R.series.length-1);if(yrs<1)yrs=1;
+ var W=640,H=250,pl=48,pr=14,pt=14,pb=34,house=num('house');
+ var P=[];for(var t=0;t<=yrs;t++){var db=0;if(t>=L.n/12)db=0;else{for(var i=0;i<L.pts.length;i++){if(L.pts[i].t>=t){db=L.pts[i].v;break}}}
+  var liq=R.series[Math.min(t,R.series.length-1)].v;P.push({t:t,debt:db/10000,asset:liq+house,net:liq+house-db/10000})}
+ var mx=0;P.forEach(function(p){mx=Math.max(mx,p.asset,p.debt)});if(mx<=0)mx=1;
+ function X(t){return pl+t/yrs*(W-pl-pr)}function Y(v){return pt+(1-v/mx)*(H-pt-pb)}
+ function line(key,col,dash,w){var pts=P.map(function(p){return X(p.t).toFixed(1)+','+Y(p[key]).toFixed(1)}).join(' ');return '<polyline points="'+pts+'" fill="none" stroke="'+col+'" stroke-width="'+(w||3.5)+'"'+(dash?' stroke-dasharray="9 6"':'')+' stroke-linejoin="round"/>'}
+ var g='';for(var i2=0;i2<=4;i2++){var v=mx*i2/4,y=Y(v);g+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+y.toFixed(1)+'" y2="'+y.toFixed(1)+'" stroke="#e5eef0"/><text x="'+(pl-6)+'" y="'+(y+5).toFixed(1)+'" text-anchor="end" font-size="13" fill="#5b6785">'+(v>=10000?fmt(v/10000,1)+'億':fmt(v))+'</text>'}
+ var area='M'+X(0).toFixed(1)+','+Y(0).toFixed(1)+' L'+P.map(function(p){return X(p.t).toFixed(1)+','+Y(p.debt).toFixed(1)}).join(' L')+' L'+X(yrs).toFixed(1)+','+Y(0).toFixed(1)+' Z';
+ g+='<path d="'+area+'" fill="rgba(220,38,38,.12)"/>'+line('asset','#3b82f6',true,3)+line('net','#16a34a')+line('debt','#dc2626');
+ var step=Math.max(1,Math.ceil(yrs/6));for(var t2=0;t2<=yrs;t2+=step)g+='<text x="'+X(t2).toFixed(1)+'" y="'+(H-10)+'" text-anchor="middle" font-size="13" fill="#5b6785">'+(t2===0?'現在':'第'+t2+'年')+'</text>';
+ var ex=X(Math.min(L.n/12,yrs));g+='<circle cx="'+ex.toFixed(1)+'" cy="'+Y(0).toFixed(1)+'" r="7" fill="#dc2626"/><text x="'+ex.toFixed(1)+'" y="'+(H-pb-12)+'" text-anchor="end" font-size="14" font-weight="800" fill="#dc2626">還清 </text>';
+ return '<svg viewBox="0 0 '+W+' '+H+'" width="100%">'+g+'</svg><div class="legend" style="margin-top:6px"><span><i style="background:#dc2626"></i>貸款餘額</span><span><i style="background:#3b82f6"></i>總資產（含不動產，不計房價漲跌）</span><span><i style="background:#16a34a"></i>淨資產</span></div>'}
+function loanCard(R){var L=loanCalc();if(!L.has)return '';
+ var h='<div class="card"><h2>🏦 貸款還清時程</h2>';
+ if(!L.ok){return h+'<div style="padding:12px;border-radius:12px;background:#fde8e8;color:#b91c1c;font-weight:700">⚠ '+L.msg+'</div></div>'}
+ h+='<div class="lead">由「餘額 '+fmt(L.B/10000,1)+' 萬、剩 '+L.n+' 期、每月 '+fmt(L.P)+' 元」反推（本息平均攤還）。</div><div class="grid">'
+ +kpi('反推年利率',L.apr<0.005?'約 0%':fmt(L.apr,2)+'%',L.apr<0.005?'月付×期數＝餘額，等同無利息':'月利率 '+fmt(L.r*100,3)+'%')
+ +kpi('預計還清',L.endTxt,'還有 '+Math.floor(L.n/12)+' 年 '+(L.n%12)+' 個月（'+L.n+' 期）')
+ +kpi('尚需支付利息',wan(L.totInt/10000),'本金 '+wan(L.B/10000)+'，合計約 '+wan((L.B+L.totInt)/10000))
+ +kpi('還清後每月釋出',fmt(L.P)+' 元','可轉入投資或備用金')+'</div>';
+ if(L.warn)h+='<div style="margin-top:10px;color:#b45309;font-weight:700">⚠ '+L.warn+'</div>';
+ h+='<div style="margin-top:12px">'+loanChart(R,L)+'</div><div class="note">負債下降、淨資產上升的趨勢。可動用資產依「每月固定投資」與投資報酬假設推算；不動產以目前市值估，未計房價變動。每月還款中的「本金」不是淨資產減少：錢從收入流出，負債同額下降，淨資產不變；只有「利息」是真正的成本。反推利率是用三個數字回推的概算，實際利率請以貸款合約為準（浮動利率、寬限期、手續費都會有差異）。</div></div>';
  return h}
 function rocToday(){var d=new Date();return '民國 '+(d.getFullYear()-1911)+' 年 '+(d.getMonth()+1)+' 月 '+d.getDate()+' 日'}
 
