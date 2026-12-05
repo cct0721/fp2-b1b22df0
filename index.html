@@ -138,6 +138,8 @@ var STEPS=[
   {id:'lbs',l:'勞保月投保薪資',u:'元',s:1000,min:0,max:45800,def:45800,h:'上限 45,800 元（民國 115 年分級表最高級）。'},
   {id:'lby',l:'勞保已投保年資',u:'年',s:1,min:0,max:45,def:15},
   {id:'h2',type:'hdr',l:'🕊️ 身故保障'},
+  {id:'spi',l:'配偶稅後年收入（沒有就填 0）',u:'萬',s:5,min:0,max:1000,def:40,h:'你不在後，配偶仍有的工作收入，會從家庭需求中扣掉（以缺口法的年數計，未折現，屬簡化假設）。'},
+  {id:'emg',l:'家庭應急金（想預留的金額）',u:'萬',s:10,min:0,max:1000,def:30,h:'家人傷病、修繕等突發支出，列入身故需求。'},
   {id:'life_ins',l:'壽險總保額（定期、終身、團險合計）',u:'萬',s:50,min:0,max:100000,def:500},
   {id:'acc',l:'意外險：意外身故保額',u:'萬',s:50,min:0,max:100000,def:300,h:'只在「意外」身故時加成，不算進一般身故的保額。'},
   {id:'h3',type:'hdr',l:'🏥 住院醫療'},
@@ -221,7 +223,7 @@ function sim(o){var age=num('age'),ret=o.ret,life=Math.max(num('life'),ret+1),cp
  var spend=Math.max(o.rmon-num('pen'),0)*12/10000,contrib=o.dca*12/10000,bal=num('cash')+num('inv'),series=[],depl=null,balRet=null;
  for(var a=age;a<=life;a++){series.push({a:a,v:bal});if(a===ret)balRet=bal;
   if(a<ret){bal=bal*(1+r1)+contrib}else{bal=bal*(1+r2)-spend*Math.pow(1+cpi,a-age);if(bal<=0&&depl===null){depl=a+1}if(depl!==null)bal=0}}
- if(balRet===null)balRet=bal;var need=0;for(var a2=ret;a2<life;a2++)need+=spend*Math.pow(1+cpi,a2-age)/Math.pow(1+r2,a2-ret);
+ if(balRet===null)balRet=bal;var need=0;for(var a2=ret;a2<life;a2++)need+=spend*Math.pow(1+cpi,a2-age)/Math.pow(1+r2,a2-ret+1);
  return {series:series,depl:depl,balRet:balRet,need:need,ach:need>0?balRet/need:1}}
 function calc(){
  var R={};var age=num('age'),ret=Math.max(num('ret'),age),life=Math.max(num('life'),ret+1);
@@ -232,14 +234,14 @@ function calc(){
  var outgo=exp+pay;R.emMonths=outgo>0?cash*10000/outgo:0;
  var sEm=clamp(R.emMonths/6*100,0,100);
  // 2 儲蓄
- R.surplus=inc-exp-pay;R.saveRate=inc>0?R.surplus/inc:0;
+ R.spR=inc>0?(exp+pay)/inc:(exp+pay>0?9:0);R.surplus=inc-exp-pay;R.saveRate=inc>0?R.surplus/inc:0;
  var sSav=clamp(R.saveRate/0.2*100,0,100);
  // 3 負債
  R.debtRatio=R.assets>0?debt/R.assets:(debt>0?1:0);R.burden=inc>0?pay/inc:0;
  var sDebt=clamp(100-Math.max(R.debtRatio-0.3,0)/0.4*60-Math.max(R.burden-0.25,0)/0.25*40,0,100);
  // 4 保障：依類型評估（社會保險＋自己的保單 對照 需求）
  var dep=num('dep');var years=dep>0?LAW.lifeProtYears:1;
- R.lifeNeed=debt+(exp*12/10000)*years+num('edu')-R.liquid;R.lifeNeed=Math.max(R.lifeNeed,0);
+ R.spouse=dep>0?num('spi')*years:0;R.lifeNeed=debt+(exp*12/10000)*years+num('edu')+num('emg')-R.spouse-R.liquid;R.lifeNeed=Math.max(R.lifeNeed,0);
  R.prot=protCalc(R,years);
  R.lifeGap=R.prot[0].gap;
  var sProt=0;R.prot.forEach(function(p){sProt+=p.need>0?clamp((p.priv+p.soc)/p.need,0,1)*100:100});sProt=sProt/R.prot.length;
@@ -313,6 +315,7 @@ function drawReport(){
  // kpis
  h+='<div class="grid">';
  h+=kpi('家裡的淨資產',wan(R.net),'總資產 '+wan(R.assets)+'，負債 '+wan(R.debt));
+ h+=kpi('支出占收入',fmt(R.spR*100,0)+'%',(R.spR<=2/3?'綠燈：沒超過收入的 2/3':R.spR<=1?'黃燈：超過收入的 2/3，要留意':'紅燈：支出比收入還多')+'（金管會金融智慧網健檢標準）',R.spR<=2/3?'#16a34a':R.spR<=1?'#ea8a0c':'#dc2626');
  h+=kpi('每月結餘',fmt(R.surplus)+' 元',(R.surplus>=0?'儲蓄率 ':'入不敷出，儲蓄率 ')+fmt(R.saveRate*100,0)+'%（建議 20% 以上）',R.surplus<0?'#dc2626':null);
  h+=kpi('備用金可撐',fmt(R.emMonths,1)+' 個月','建議 6 個月（含貸款還款）',R.emMonths<3?'#dc2626':R.emMonths<6?'#ea8a0c':'#16a34a');
  h+=kpi('貸款負擔',fmt(R.burden*100,0)+'% 月收入','建議不超過 25–30%',R.burden>0.3?'#dc2626':R.burden>0.25?'#ea8a0c':'#16a34a');
@@ -460,7 +463,7 @@ function protCalc(R,years){var T=LAW,soc=num('soc')==1,lbs=num('lbs'),lby=num('l
  var disM=soc?Math.max(lbs*lby*0.0155,4000):0;if(soc&&lby<=0)disM=0;
  var P=[];
  P.push({k:'身故（家庭責任）',ic:'🕊️',need:R.lifeNeed,priv:num('life_ins'),soc:funeral+survTot,
-  basis:'需求＝貸款餘額＋家庭生活費×'+years+'年＋子女教育金－可動用資產。'+(soc?'社會保險計入勞保喪葬津貼（5個月）'+(survM>0?'與遺屬年金約每月'+fmt(Math.round(survM))+'元×'+years+'年（須符合遺屬資格，屬估計）':''):'未計入勞保')+'。'+(num('acc')>0?'另有意外險 '+fmt(num('acc'))+' 萬，只在意外身故時加成。':'')});
+  basis:'需求＝貸款餘額＋家庭生活費×'+years+'年＋子女教育金＋家庭應急金'+(R.spouse>0?'－配偶收入（'+fmt(num('spi'))+' 萬×'+years+' 年）':'')+'－可動用資產。'+(soc?'社會保險計入勞保喪葬津貼（5個月）'+(survM>0?'與遺屬年金約每月'+fmt(Math.round(survM))+'元×'+years+'年（須符合遺屬資格，屬估計）':''):'未計入勞保')+'。'+(num('acc')>0?'另有意外險 '+fmt(num('acc'))+' 萬，只在意外身故時加成。':'')});
  var medNeed=T.copayEvt+T.ward*T.stay/10000+T.selfpay;
  P.push({k:'住院醫療（每次）',ic:'🏥',need:medNeed,priv:num('hday')*T.stay/10000+num('hreal'),soc:0,
   basis:'假設一次住院：健保自付上限 '+T.copayEvt+' 萬（民國115年）＋單人房差額約 '+fmt(T.ward)+' 元×'+T.stay+' 天＋自費項目約 '+T.selfpay+' 萬（假設）。給付＝日額×'+T.stay+' 天＋實支實付上限。'});
@@ -493,6 +496,7 @@ function protCard(R){var P=R.prot,mx=1;
  +'【查證】勞保：喪葬津貼5個月（有遺屬）；遺屬與失能年金＝平均月投保薪資×年資×1.55%（失能年金最低4,000元），眷屬每人加計25%最多50%；失能一次金最高1,200日；投保薪資上限45,800元（勞保局、勞動部）。<br>'
  +'【查證】長照第2至8級每月給付額度10,020至36,180元，一般戶自付16%（長照規定、各縣市公告）。<br>'
  +'【查證】國人不健康餘命約8年（衛福部、行政院說明）；急性病床平均住院約7天（健保署年報）；癌友64%曾自費、自費用藥者近8成每月藥費逾3萬（台灣癌症基金會調查）。<br>'
+ +'【查證】身故需求項目（生活費、房貸、教育、喪葬、應急金，扣配偶收入與已有保障）對照壽險公會保險需求試算問卷（www.lia-roc.org.tw）。<br>'
  +'【假設，查不到統一數字】單人房差額、自費項目約10萬、癌症自費100萬、收入中斷6個月、長照每月4萬元×5年、遺屬與失能年金是否符合領取資格。公教、軍人與自營者的社會保險未計入。<br>'
  +'這些是概算，不是保單建議，也不構成適合度評估。</div></div>';
  return h}
