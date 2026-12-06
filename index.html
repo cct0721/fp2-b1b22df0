@@ -208,7 +208,7 @@ var STEPS=[
   adv:[
   {id:'cpi',l:'預估每年通膨率',u:'%',s:.5,min:0,max:8,def:'',blank:1,ph:'自動 1.3',h:'可自己輸入。留空時自動帶入過去20年官方平均 1.30%（民國95至114年，主計總處）。參考：央行說中長期 2% 左右可接受，民國114年實際 1.66%。'},
   {id:'ror1',l:'退休前投資年報酬率',u:'%',s:.5,min:0,max:12,def:'',blank:1,ph:'自動 8.1',h:'可自己輸入。留空時自動帶入過去約30年全球股票指數年化約 8.1%（美元計價、未扣費用）。過去績效不代表未來，也可能虧損；保守規劃可自行調低。'},
-  {id:'ror2',l:'退休後投資年報酬率',u:'%',s:.5,min:0,max:10,def:3,blank:1,ph:'例如 2 到 4',h:'請自己輸入。留空時，退休後報酬率以 0% 計算（不是預設好的數字）。退休後配置通常較穩健，報酬多半調得比退休前低，參考約 2 至 4%。'},
+  {id:'ror2',l:'退休後投資年報酬率',u:'%',s:.5,min:0,max:10,def:5,blank:1,ph:'例如 3 到 5',h:'請自己輸入。留空時，退休後報酬率以 0% 計算（不是預設好的數字）。預設 5% 參考美國 30 年期公債殖利率（2026 年 12 月約 5%，資料：FRED；美元名目殖利率，不是保證報酬），可依客戶狀況調整。'},
   {id:'ex',l:'想試算的「今天」每月金額',u:'元',s:5000,min:0,max:1000000,def:50000,h:'例如今天每月 5 萬元的生活水準，未來要多少才買得到同樣的東西。'}]}
 ];
 var ALL=[];STEPS.forEach(function(s){s.f.concat(s.adv||[]).forEach(function(x){ALL.push(x)})});
@@ -415,6 +415,7 @@ function drawReport(){
  h+='<div style="font-size:15px;color:var(--sub);font-weight:700">退休準備達成率</div><div class="bar" style="height:22px"><i style="width:'+ac.toFixed(0)+'%;background:'+colOf(ac)+'"></i></div><div style="display:flex;justify-content:space-between;font-weight:800"><span style="color:'+colOf(ac)+'">'+fmt(R.ach*100,0)+'%</span><span style="color:var(--sub);font-size:15px">需要 '+wan(R.retNeed)+'　預估 '+wan(R.balRet)+'</span></div>';
  h+='<div class="legend" style="margin-top:8px"><span><i style="background:'+(R.depl?'#dc2626':'#0f766e')+'"></i>目前計畫</span>'+(R.series2?'<span><i style="background:#16a34a"></i>多投入 '+fmt(R.extraRound)+' 元/月後</span>':'')+'<span><i style="background:#ea8a0c"></i>退休年齡</span></div><div style="margin-top:6px">'+curve(R)+'</div><div class="note">折線是「可動用的現金與投資」隨年齡的變化（不含自住房屋）。'+(R.depl?'依目前假設，資產約在 <b>'+rocTxt(R.depl-1)+'（'+(R.depl-1)+' 歲）</b>用完。':'依目前假設，資產可以撐到 <b>'+rocTxt(num('life'))+'（'+num('life')+' 歲）</b>。')+(R.retGap>0&&R.extraMon>0?' 想補足缺口，每月要再多投入約 <b>'+fmt(Math.ceil(R.extraMon/1000)*1000)+' 元</b>。':'')+'</div></div>';
  }
+ 
  // protection
  h+=protCard(R);
  // legacy
@@ -511,6 +512,8 @@ function infHint(){var c=ecpi()/100,e=num('ex'),f=function(y){return fmt(Math.ro
  if(e<=0)return '';
  return '<div class="note" style="margin:8px 0 10px;background:#fff"><div style="margin-bottom:6px">'+rateNote()+'</div><b>即時換算：</b>今天每月 '+fmt(e)+' 元，通膨 '+ecpi()+'% 之下，10 年後約要 <b>'+f(10)+'</b> 元，20 年後約要 <b>'+f(20)+'</b> 元才買得到同樣的東西。<br>反過來看：今天的 100 萬，20 年後購買力只剩約 <b>'+fmt(100/Math.pow(1+c,20),0)+' 萬</b>。（假設值，概算）</div>'}
 function noAsm(t,m){m=m||'請先輸入退休後投資報酬率';return '<div class="card" style="border-left:6px solid #94a3b8"><h2>'+t+'</h2><div style="padding:14px;border-radius:12px;background:#f1f5f9;color:#475569;font-weight:800;font-size:18px">'+m+'</div><div class="note">回到第 5 步「兩個重要假設」填入退休後報酬率，這裡才會計算；系統不會用隱藏的預設值代算。</div></div>'}
+
+
 function futureCard(R){var age=num('age'),ret=Math.max(num('ret'),age),life=Math.max(num('life'),ret+1),c=ecpi()/100,r=eror1()/100,e=num('ex'),ex2=num('exp');
  var hs=[5,10,20];var ry=ret-age;if(ry>0&&hs.indexOf(ry)<0)hs.push(ry);hs=hs.filter(function(y){return y>0&&age+y<=life}).sort(function(a,b){return a-b});
  var h='<div class="card" style="border-left:6px solid #14b8a6"><h2>⏳ 時間會改變金額：通膨與報酬</h2><div class="lead">假設通膨每年 <b>'+ecpi()+'%</b>、退休前投資年報酬 <b>'+eror1()+'%</b>。以下全是假設與概算，不是保證。</div><div class="note" style="margin:0 0 6px">'+rateNote()+'</div>';
